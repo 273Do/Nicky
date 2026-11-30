@@ -20,37 +20,41 @@ type Props = {
   entry: PreviewEntryObj;
   /** エントリー詳細のパス */
   basePath?: EntryBasePath;
+  /** 検索表示用フラグ */
+  search: boolean;
 };
 
 /**
  * エントリー行
  */
-export function EntryRow({ journalName, entry, basePath = "/(journal)/entry" }: Props) {
+export function EntryRow({ journalName, entry, basePath = "/(journal)/entry", search }: Props) {
   const { t } = useTranslation();
   const router = useRouter();
 
+  const row = (
+    <Button
+      modifiers={[foregroundStyle({ type: "hierarchical", style: "primary" })]}
+      onPress={() => router.push(`${basePath}/${entry.id}?journalName=${journalName}`)}
+    >
+      <VStack alignment="leading" spacing={2}>
+        <HStack alignment="center" spacing={6}>
+          <Text modifiers={[font({ size: 18, weight: "bold" }), lineLimit(1)]}>{entry.title}</Text>
+          <Spacer />
+          {!search && entry.bookmark && (
+            <Image systemName="bookmark.fill" size={14} color={PlatformColor("systemIndigo")} />
+          )}
+        </HStack>
+        <Text modifiers={[font({ size: 14 }), secondary, lineLimit(1)]}>{entry.preview}</Text>
+        <Text modifiers={[font({ size: 13 }), secondary]}>{formatDate(entry.createdAt)}</Text>
+      </VStack>
+    </Button>
+  );
+
+  if (search) return row;
+
   return (
     <ContextMenu>
-      <ContextMenu.Trigger>
-        <Button
-          modifiers={[foregroundStyle({ type: "hierarchical", style: "primary" })]}
-          onPress={() => router.push(`${basePath}/${entry.id}?journalName=${journalName}`)}
-        >
-          <VStack alignment="leading" spacing={2}>
-            <HStack alignment="center" spacing={6}>
-              <Text modifiers={[font({ size: 18, weight: "bold" }), lineLimit(1)]}>
-                {entry.title}
-              </Text>
-              <Spacer />
-              {entry.bookmark && (
-                <Image systemName="bookmark.fill" size={14} color={PlatformColor("systemIndigo")} />
-              )}
-            </HStack>
-            <Text modifiers={[font({ size: 14 }), secondary, lineLimit(1)]}>{entry.preview}</Text>
-            <Text modifiers={[font({ size: 13 }), secondary]}>{formatDate(entry.createdAt)}</Text>
-          </VStack>
-        </Button>
-      </ContextMenu.Trigger>
+      <ContextMenu.Trigger>{row}</ContextMenu.Trigger>
       <ContextMenu.Items>
         <Button
           label={entry.bookmark ? t("entry.unbookmark") : t("entry.bookmark")}
