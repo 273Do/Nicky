@@ -8,6 +8,7 @@ import {
   Host,
   HStack,
   Image,
+  Label,
   List,
   RoundedRectangle,
   Section,
@@ -234,45 +235,47 @@ export function JournalCreateView({
                 const ratingLabel = isRating ? decodeRatingLabel(field.label) : null;
 
                 return (
-                  <HStack
-                    key={field.id}
-                    spacing={isRating ? 8 : 16}
-                    modifiers={[listRowInsets({ leading: 16 })]}
-                  >
-                    <Image
-                      systemName={FIELD_ICONS[field.type]}
-                      color={PlatformColor("systemIndigo")}
-                      size={22}
-                      modifiers={[frame({ width: 24 })]}
-                    />
-                    {isRating && (
-                      <HStack modifiers={[frame({ width: 100 })]}>
-                        <Spacer />
-                        <NumberTextField
-                          defaultValue={String(ratingLabel!.min)}
-                          placeholder={t("field.min")}
-                          onValueChange={(num) =>
-                            updateRatingRange(field.id, num, ratingLabel!.max)
-                          }
+                  <HStack key={field.id} modifiers={[listRowInsets({ leading: 16 })]}>
+                    <Label
+                      icon={
+                        <Image
+                          systemName={FIELD_ICONS[field.type]}
+                          color={PlatformColor("systemIndigo")}
+                          size={16}
                         />
-                        <Text modifiers={[secondary]}>~</Text>
-                        <Spacer />
-                        <NumberTextField
-                          defaultValue={String(ratingLabel!.max)}
-                          placeholder={t("field.max")}
-                          onValueChange={(num) =>
-                            updateRatingRange(field.id, ratingLabel!.min, num)
-                          }
+                      }
+                    >
+                      <HStack spacing={8}>
+                        {isRating && (
+                          <HStack modifiers={[frame({ width: 100 })]}>
+                            <Spacer />
+                            <NumberTextField
+                              defaultValue={String(ratingLabel!.min)}
+                              placeholder={t("field.min")}
+                              onValueChange={(num) =>
+                                updateRatingRange(field.id, num, ratingLabel!.max)
+                              }
+                            />
+                            <Text modifiers={[secondary]}>~</Text>
+                            <Spacer />
+                            <NumberTextField
+                              defaultValue={String(ratingLabel!.max)}
+                              placeholder={t("field.max")}
+                              onValueChange={(num) =>
+                                updateRatingRange(field.id, ratingLabel!.min, num)
+                              }
+                            />
+                          </HStack>
+                        )}
+                        <FieldLabelTextField
+                          placeholder={t("journal.fieldPlaceholder", {
+                            type: t(FIELD_LABEL_KEYS[field.type]),
+                          })}
+                          defaultValue={isRating ? ratingLabel!.name : field.label}
+                          onTextChange={(value) => renameField(field.id, value)}
                         />
                       </HStack>
-                    )}
-                    <FieldLabelTextField
-                      placeholder={t("journal.fieldPlaceholder", {
-                        type: t(FIELD_LABEL_KEYS[field.type]),
-                      })}
-                      defaultValue={isRating ? ratingLabel!.name : field.label}
-                      onTextChange={(value) => renameField(field.id, value)}
-                    />
+                    </Label>
                     <Spacer />
                     <Image
                       systemName="line.3.horizontal"
