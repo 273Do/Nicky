@@ -67,14 +67,14 @@ export default function JournalCreateScreen() {
       name,
       color,
       icon: iconAllowed ? icon : JOURNAL_ICONS[0],
-      oneEntry: isPro && oneEntry,
-      locked: isPro && locked,
+      oneEntry,
+      locked,
       notificationTime,
     });
     setFields(fields.map(({ type, label }) => ({ id: Crypto.randomUUID(), type, label })));
     setImportKey((prev) => prev + 1);
 
-    const removed = !iconAllowed || (!isPro && (oneEntry || locked));
+    const removed = !iconAllowed;
 
     if (removed) {
       Alert.alert(t("purchases.importLimitedTitle"), t("purchases.importLimitedMessage"), [

@@ -133,11 +133,6 @@ export function PaywallView() {
             title={t("purchases.featureIconsTitle")}
             description={t("purchases.featureIconsDesc")}
           />
-          <PaywallFeatureRow
-            systemName="slider.horizontal.3"
-            title={t("purchases.featureOptionsTitle")}
-            description={t("purchases.featureOptionsDesc")}
-          />
         </VStack>
 
         <VStack modifiers={[padding({ horizontal: 32, top: 8 })]}>

@@ -49,10 +49,5 @@ export const isEntryLimitReached = (journalId: string): boolean =>
 export const assertJournalFeatures = (meta: JournalMetaObj, base?: JournalMetaObj): void => {
   if (getSubscriptionSnapshot().isPro) return;
 
-  const requiresPro =
-    (meta.oneEntry && !base?.oneEntry) ||
-    (meta.locked && !base?.locked) ||
-    (!isFreeIcon(meta.icon) && meta.icon !== base?.icon);
-
-  if (requiresPro) throw new ProRequiredError();
+  if (!isFreeIcon(meta.icon) && meta.icon !== base?.icon) throw new ProRequiredError();
 };

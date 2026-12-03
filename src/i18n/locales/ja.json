@@ -122,13 +122,11 @@
     "featureUnlimitedDesc": "ジャーナル{{journals}}つ、各{{entries}}件までの上限がなくなります。",
     "featureIconsTitle": "すべてのジャーナルアイコン",
     "featureIconsDesc": "用意されているすべてのアイコンを選択できます。",
-    "featureOptionsTitle": "ジャーナルの詳細設定",
-    "featureOptionsDesc": "一日一つのエントリーへの制限と、Face IDによるロックを設定できます。",
     "unlockTitle": "Nicky Pro の機能です",
     "unlockMessage": "この機能を使うには Nicky Pro を購読してください。",
     "unlock": "Nicky Pro を見る",
     "importLimitedTitle": "一部を読み込めませんでした",
-    "importLimitedMessage": "無料プランでは、Pro 限定のアイコン・ジャーナルの詳細設定は読み込まれません。"
+    "importLimitedMessage": "無料プランでは、Pro 限定のアイコンは読み込まれません。"
   },
   "error": {
     "validation": "入力エラー",
