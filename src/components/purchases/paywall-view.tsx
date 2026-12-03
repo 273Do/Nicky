@@ -129,11 +129,6 @@ export function PaywallView() {
             })}
           />
           <PaywallFeatureRow
-            systemName="checklist"
-            title={t("purchases.featureFieldsTitle")}
-            description={t("purchases.featureFieldsDesc")}
-          />
-          <PaywallFeatureRow
             systemName="paintpalette.fill"
             title={t("purchases.featureIconsTitle")}
             description={t("purchases.featureIconsDesc")}

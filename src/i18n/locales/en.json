@@ -120,8 +120,6 @@
     "autoRenewDesc": "Payment is charged to your Apple Account at confirmation. The subscription renews automatically unless cancelled at least 24 hours before the end of the current period.",
     "featureUnlimitedTitle": "Unlimited Journals and Entries",
     "featureUnlimitedDesc": "Removes the limit of {{journals}} journals and {{entries}} entries per journal.",
-    "featureFieldsTitle": "All Field Types",
-    "featureFieldsDesc": "Use every field type in your journals.",
     "featureIconsTitle": "All Journal Icons",
     "featureIconsDesc": "Select any of the available journal icons.",
     "featureOptionsTitle": "Journal Options",
@@ -130,7 +128,7 @@
     "unlockMessage": "Subscribe to Nicky Pro to use this feature.",
     "unlock": "See Nicky Pro",
     "importLimitedTitle": "Some items weren't imported",
-    "importLimitedMessage": "On the free plan, Pro-only fields, icons and journal options are not imported."
+    "importLimitedMessage": "On the free plan, Pro-only icons and journal options are not imported."
   },
   "error": {
     "validation": "Invalid Input",

@@ -345,8 +345,6 @@ export function JournalCreateView({
           isPresented={showSheet.field}
           onIsPresentedChange={(v) => setShowSheet((prev) => ({ ...prev, field: v }))}
           onAdd={addField}
-          isPro={isPro}
-          onRequirePro={openPaywall}
         />
 
         {/* アイコン選択ボトムシート */}

@@ -1,7 +1,7 @@
 import { useTranslation } from "react-i18next";
 import { PlatformColor } from "react-native";
 
-import { BottomSheet, Button, Group, HStack, Image, Label, List, Spacer } from "@expo/ui/swift-ui";
+import { BottomSheet, Button, Group, HStack, Image, Label, List } from "@expo/ui/swift-ui";
 import {
   foregroundStyle,
   padding,
@@ -12,7 +12,6 @@ import {
 
 import { FIELD_ICONS, FIELD_LABEL_KEYS, FieldType } from "@/constants/journal";
 import { FIELD_TYPES } from "@/hooks/journal/use-journal-field";
-import { isProFieldType } from "@/utils/purchases/pro-gate";
 
 type Props = {
   /** ボトムシートの表示状態 */
@@ -21,34 +20,13 @@ type Props = {
   onIsPresentedChange: (value: boolean) => void;
   /** フィールド追加時のコールバック */
   onAdd: (type: FieldType) => void;
-  /** Pro が有効かどうか */
-  isPro: boolean;
-  /** Pro 限定フィールドが選ばれたときのコールバック */
-  onRequirePro: () => void;
 };
 
 /**
  * フィールド追加ボトムシート
- *
- * Pro 限定のフィールドは鍵付きで表示し、タップでペイウォールへ誘導する。
  */
-export function FieldBottomSheet({
-  isPresented,
-  onIsPresentedChange,
-  onAdd,
-  isPro,
-  onRequirePro,
-}: Props) {
+export function FieldBottomSheet({ isPresented, onIsPresentedChange, onAdd }: Props) {
   const { t } = useTranslation();
-
-  const handlePress = (type: FieldType) => {
-    if (!isPro && isProFieldType(type)) {
-      onIsPresentedChange(false);
-      onRequirePro();
-      return;
-    }
-    onAdd(type);
-  };
 
   return (
     <BottomSheet isPresented={isPresented} onIsPresentedChange={onIsPresentedChange}>
@@ -61,13 +39,11 @@ export function FieldBottomSheet({
       >
         <List modifiers={[scrollDisabled()]}>
           {FIELD_TYPES.map((type) => {
-            const requiresPro = !isPro && isProFieldType(type);
-
             return (
               <Button
                 key={type}
                 modifiers={[foregroundStyle({ type: "hierarchical", style: "primary" })]}
-                onPress={() => handlePress(type)}
+                onPress={() => onAdd(type)}
               >
                 <HStack>
                   <Label
@@ -80,14 +56,6 @@ export function FieldBottomSheet({
                       />
                     }
                   />
-                  <Spacer />
-                  {requiresPro && (
-                    <Image
-                      systemName="lock.fill"
-                      color={PlatformColor("secondaryLabel")}
-                      size={15}
-                    />
-                  )}
                 </HStack>
               </Button>
             );

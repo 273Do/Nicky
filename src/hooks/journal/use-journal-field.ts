@@ -148,7 +148,7 @@ export const useJournalField = (initialData?: {
    */
   const createJournal = async (): Promise<JournalObj> => {
     if (isJournalLimitReached()) throw new ProRequiredError();
-    assertJournalFeatures(meta, fields);
+    assertJournalFeatures(meta);
 
     journalMetaSchema.pick({ name: true, color: true, icon: true }).parse(meta);
     z.array(fieldDraftSchema).min(1).parse(fields);
@@ -187,7 +187,7 @@ export const useJournalField = (initialData?: {
    * @param journalId ジャーナルID
    */
   const updateJournal = async (journalId: string): Promise<void> => {
-    assertJournalFeatures(meta, fields, initialData);
+    assertJournalFeatures(meta, initialData?.meta);
 
     journalMetaSchema.parse(meta);
     z.array(fieldDraftSchema).min(1).parse(fields);

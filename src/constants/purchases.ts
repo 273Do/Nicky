@@ -2,8 +2,6 @@ import { PACKAGE_TYPE } from "react-native-purchases";
 
 import { z } from "zod";
 
-import { type FieldType } from "@/constants/journal";
-
 /** 未設定・空文字の場合はフォールバック値を使う */
 const envId = (value: string | undefined, fallback: string) =>
   z.string().min(1).catch(fallback).parse(value);
@@ -37,6 +35,3 @@ export const FREE_ENTRY_LIMIT = 7;
 
 /** 無料プランで選べるジャーナルアイコン数（JOURNAL_ICONS の先頭から） */
 export const FREE_ICON_COUNT = 6;
-
-/** Pro 限定のフィールド種別 */
-export const PRO_FIELD_TYPES: readonly FieldType[] = ["media", "check", "rating", "location"];

@@ -89,13 +89,13 @@ const { isPro, loading } = useSubscription();
 
 ### Free limits and the execution-path gate
 
-Limits and rules live in `src/utils/purchases/pro-gate.ts` (`isFreeIcon`, `isProFieldType`, `isJournalLimitReached`, `isEntryLimitReached`, `assertJournalFeatures`).
+Limits and rules live in `src/utils/purchases/pro-gate.ts` (`isFreeIcon`, `isJournalLimitReached`, `isEntryLimitReached`, `assertJournalFeatures`).
 
 - `createJournal` / `updateJournal` (`use-journal-field.ts`) and `createEntry` (`use-entry.ts`) throw `ProRequiredError`; `handleSaveError` turns it into a paywall navigation
-- Pro is judged **at creation time**: on edit, `assertJournalFeatures` receives the saved state as `base`, so Pro icons, fields, `oneEntry` and `locked` set while subscribed keep working (and can be toggled back on) after cancellation. Only _new_ Pro settings are blocked. The UI mirrors this via `baseMeta` on `JournalCreateView`
+- Pro is judged **at creation time**: on edit, `assertJournalFeatures` receives the saved state as `base`, so Pro icons, `oneEntry` and `locked` set while subscribed keep working (and can be toggled back on) after cancellation. Only _new_ Pro settings are blocked. The UI mirrors this via `baseMeta` on `JournalCreateView`
 - After cancellation, data over the free limits is never hidden or deleted: everything stays viewable and editable, only creating more is blocked. Limits compare the live count (`count >= limit`), so deleting journals/entries below the limit re-enables creation
 - Notification taps go to the paywall instead of entry creation when the entry limit is reached
-- Journal import on the free plan drops Pro fields, resets a Pro icon to `JOURNAL_ICONS[0]`, and clears `oneEntry` / `locked`, then shows an alert (`purchases.importLimited*`) with a link to the paywall when anything was dropped
+- Journal import on the free plan resets a Pro icon to `JOURNAL_ICONS[0]`, and clears `oneEntry` / `locked`, then shows an alert (`purchases.importLimited*`) with a link to the paywall when anything was dropped
 - Gated `oneEntry` / `locked` toggles render as `ProLockedRow` (a `Button` with a lock) instead of a `Toggle`, per the rule above
 
 ## Anonymous App User IDs
@@ -122,7 +122,7 @@ vp run start             # after editing .env.local (clears the cache)
 - Test Store: works in the simulator, no App Store Connect needed
 - Real StoreKit: physical device + sandbox tester (iOS Settings → App Store → Sandbox Account). A `.storekit` file is not an option here — `ios/` is gitignored and `prebuild --clean` wipes Xcode scheme state
 - Sandbox renewals are accelerated (1 year → 1 hour; 24 h on TestFlight, then auto-cancel after 6 renewals). Odd expiry dates are expected
-- Cancellation test (dev builds only): Settings → **Developer: Pro State** overrides `isPro` in `subscription-store.ts` (`Actual` / `Free` / `Pro`). Create journals with Pro icons, fields, `oneEntry` and `locked` under `Pro`, then switch to `Free`. Every gate reads the store, so the UI, `ProRequiredError` and notification routing all follow. The override is in-memory and resets to `Actual` on reload; `setDevProOverride` is a no-op outside `__DEV__`
+- Cancellation test (dev builds only): Settings → **Developer: Pro State** overrides `isPro` in `subscription-store.ts` (`Actual` / `Free` / `Pro`). Create journals with Pro icons, `oneEntry` and `locked` under `Pro`, then switch to `Free`. Every gate reads the store, so the UI, `ProRequiredError` and notification routing all follow. The override is in-memory and resets to `Actual` on reload; `setDevProOverride` is a no-op outside `__DEV__`
 - Restore test: delete the app (the anonymous ID is lost) → reinstall → Restore Purchases
 - Check RevenueCat → Customers for `nicky_pro` active, and Customer History for the transaction. A successful purchase with no transaction recorded means the In-App Purchase Key is missing
 
