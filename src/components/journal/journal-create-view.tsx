@@ -1,6 +1,6 @@
 import { Dispatch, SetStateAction, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { PlatformColor, View } from "react-native";
+import { Alert, PlatformColor, View } from "react-native";
 
 import {
   Button,
@@ -34,6 +34,7 @@ import {
 import * as LocalAuthentication from "expo-local-authentication";
 
 import { FIELD_ICONS, FIELD_LABEL_KEYS, FieldType } from "@/constants/journal";
+import { FIELD_MAX } from "@/constants/validation";
 import { JournalMetaObj, type FieldDraftObj } from "@/hooks/journal/use-journal-field";
 import { useProGate } from "@/hooks/purchases/use-pro-gate";
 import { cleanNumericInput } from "@/utils/entry/field-value";
@@ -137,6 +138,18 @@ export function JournalCreateView({
   });
 
   const { isPro, openPaywall } = useProGate();
+
+  /**
+   * ボトムシートで選んだフィールドを追加する
+   * @param type 追加するフィールドの種別
+   */
+  const handleAddField = (type: FieldType) => {
+    if (fields.length >= FIELD_MAX) {
+      Alert.alert(t("error.fieldLimitTitle"), t("error.fieldLimitMessage", { max: FIELD_MAX }));
+      return;
+    }
+    addField(type);
+  };
 
   const [authAvailable, setAuthAvailable] = useState(true);
   useEffect(() => {
@@ -300,7 +313,7 @@ export function JournalCreateView({
         <FieldBottomSheet
           isPresented={showSheet.field}
           onIsPresentedChange={(v) => setShowSheet((prev) => ({ ...prev, field: v }))}
-          onAdd={addField}
+          onAdd={handleAddField}
         />
 
         {/* アイコン選択ボトムシート */}

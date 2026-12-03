@@ -4,7 +4,7 @@ import * as Crypto from "expo-crypto";
 import { z } from "zod";
 
 import { DEFAULT_JOURNAL_COLOR, type FieldType, JOURNAL_ICONS } from "@/constants/journal";
-import { RATING_DEFAULT_MAX, RATING_DEFAULT_MIN } from "@/constants/validation";
+import { FIELD_MAX, RATING_DEFAULT_MAX, RATING_DEFAULT_MIN } from "@/constants/validation";
 import { storeJournal, updateJournal as updateJournalQuery } from "@/db/queries/journals";
 import { type JournalObj } from "@/db/schemas";
 import { ratingLabelSchema } from "@/utils/entry/field-value";
@@ -136,7 +136,7 @@ export const useJournalField = (initialData?: {
    */
   const formDisabled =
     !journalMetaSchema.pick({ name: true, color: true, icon: true }).safeParse(meta).success ||
-    !z.array(fieldDraftSchema).min(1).safeParse(fields).success ||
+    !z.array(fieldDraftSchema).min(1).max(FIELD_MAX).safeParse(fields).success ||
     fields.some((f) => {
       if (f.type !== "rating") return false;
       const { name, min, max } = decodeRatingLabel(f.label);
@@ -151,7 +151,7 @@ export const useJournalField = (initialData?: {
     assertJournalFeatures(meta);
 
     journalMetaSchema.pick({ name: true, color: true, icon: true }).parse(meta);
-    z.array(fieldDraftSchema).min(1).parse(fields);
+    z.array(fieldDraftSchema).min(1).max(FIELD_MAX).parse(fields);
     for (const f of fields) {
       if (f.type === "rating") ratingLabelSchema.parse(JSON.parse(f.label));
     }
@@ -190,7 +190,7 @@ export const useJournalField = (initialData?: {
     assertJournalFeatures(meta, initialData?.meta);
 
     journalMetaSchema.parse(meta);
-    z.array(fieldDraftSchema).min(1).parse(fields);
+    z.array(fieldDraftSchema).min(1).max(FIELD_MAX).parse(fields);
     for (const f of fields) {
       if (f.type === "rating") ratingLabelSchema.parse(JSON.parse(f.label));
     }

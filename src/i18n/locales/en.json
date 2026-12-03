@@ -143,7 +143,9 @@
     "importCannotImport": "This file could not be imported.",
     "importFailedMessage": "An error occurred while importing. Please try again.",
     "linkInvalidTitle": "Unable to Open Link",
-    "linkInvalidMessage": "The link is broken or in an unsupported format."
+    "linkInvalidMessage": "The link is broken or in an unsupported format.",
+    "fieldLimitTitle": "Can't Add Field",
+    "fieldLimitMessage": "A journal can have up to {{max}} fields."
   },
   "search": {
     "title": "Search",

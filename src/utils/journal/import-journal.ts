@@ -12,6 +12,7 @@ import {
   TEMPLATE_LINK_MAX_PAYLOAD_LENGTH,
   TEMPLATE_LINK_SIGNATURE_LENGTH,
 } from "@/constants/journal";
+import { FIELD_MAX } from "@/constants/validation";
 import type { JournalDetail } from "@/db/queries/journals";
 import { fieldSelectSchema, journalSelectSchema } from "@/db/schemas";
 import i18n from "@/i18n";
@@ -20,7 +21,7 @@ import { generateSignature } from "@/utils/journal/export-journal";
 
 const journalDetailSchema = journalSelectSchema.extend({
   icon: journalIconSchema,
-  fields: z.array(fieldSelectSchema),
+  fields: z.array(fieldSelectSchema).max(FIELD_MAX),
 });
 
 const importFileSchema = z.object({
@@ -45,16 +46,18 @@ const linkPayloadSchema = z.tuple([
   z.string(),
   z.number().int().min(0).max(3),
   z.number().int().nullable(),
-  z.array(
-    z.tuple([
-      z
-        .number()
-        .int()
-        .min(0)
-        .max(fieldTypeSchema.options.length - 1),
-      z.string(),
-    ]),
-  ),
+  z
+    .array(
+      z.tuple([
+        z
+          .number()
+          .int()
+          .min(0)
+          .max(fieldTypeSchema.options.length - 1),
+        z.string(),
+      ]),
+    )
+    .max(FIELD_MAX),
 ]);
 
 /** 署名付きデータの検証結果 */
