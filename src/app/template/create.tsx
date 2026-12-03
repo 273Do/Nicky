@@ -15,7 +15,7 @@ import { handleSaveError } from "@/utils/handle-save-error";
 import { setCreatedJournalId } from "@/utils/journal/created-journal";
 import { importJournal, importJournalFromLink } from "@/utils/journal/import-journal";
 import type { JournalTemplate } from "@/utils/journal/import-journal";
-import { isFreeIcon, isProFieldType } from "@/utils/purchases/pro-gate";
+import { isFreeIcon } from "@/utils/purchases/pro-gate";
 
 /**
  * ジャーナル作成
@@ -60,23 +60,21 @@ export default function JournalCreateScreen() {
   const applyImportedJournal = (journal: JournalTemplate) => {
     const { name, color, icon, oneEntry, locked, notificationTime, fields } = journal;
 
-    // 無料プランでは Pro 限定の設定を外す（アイコンはデフォルト、Pro 限定フィールドは削除）
+    // 無料プランでは Pro 限定の設定を外す
     const iconAllowed = isPro || isFreeIcon(icon);
-    const allowedFields = fields.filter(({ type }) => isPro || !isProFieldType(type));
 
     setMeta({
       name,
       color,
       icon: iconAllowed ? icon : JOURNAL_ICONS[0],
-      oneEntry: isPro && oneEntry,
-      locked: isPro && locked,
+      oneEntry,
+      locked,
       notificationTime,
     });
-    setFields(allowedFields.map(({ type, label }) => ({ id: Crypto.randomUUID(), type, label })));
+    setFields(fields.map(({ type, label }) => ({ id: Crypto.randomUUID(), type, label })));
     setImportKey((prev) => prev + 1);
 
-    const removed =
-      !iconAllowed || allowedFields.length < fields.length || (!isPro && (oneEntry || locked));
+    const removed = !iconAllowed;
 
     if (removed) {
       Alert.alert(t("purchases.importLimitedTitle"), t("purchases.importLimitedMessage"), [

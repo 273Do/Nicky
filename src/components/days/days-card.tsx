@@ -11,12 +11,13 @@ import { type EntryBasePath, EntryRow } from "../entry/entry-row";
 type Props = {
   journalEntries: DailyEntryObj[];
   basePath?: EntryBasePath;
+  search?: boolean;
 };
 
 /**
  * Days画面 — ジャーナル単位のタイムラインセクション
  */
-export function DaysCard({ journalEntries, basePath }: Props) {
+export function DaysCard({ journalEntries, basePath, search = false }: Props) {
   const { journal } = journalEntries[0];
 
   return (
@@ -45,6 +46,7 @@ export function DaysCard({ journalEntries, basePath }: Props) {
           journalName={journal.name}
           entry={buildPreviewEntry(entry)}
           basePath={basePath}
+          search={search}
         />
       ))}
     </Section>

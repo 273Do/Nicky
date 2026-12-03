@@ -72,7 +72,12 @@ export function SearchResultsView({ query, results }: Props) {
       ) : (
         <List modifiers={[frame({ maxWidth: 9999, maxHeight: 9999 }), listStyle("plain")]}>
           {groupByJournal(results).map(([journalId, journalEntries]) => (
-            <DaysCard key={journalId} journalEntries={journalEntries} basePath="/search/entry" />
+            <DaysCard
+              key={journalId}
+              journalEntries={journalEntries}
+              basePath="/search/entry"
+              search
+            />
           ))}
         </List>
       )}

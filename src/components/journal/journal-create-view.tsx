@@ -8,6 +8,7 @@ import {
   Host,
   HStack,
   Image,
+  Label,
   List,
   RoundedRectangle,
   Section,
@@ -112,34 +113,6 @@ type Props = {
 };
 
 /**
- * Pro 限定の設定行
- */
-function ProLockedRow({
-  label,
-  loading,
-  onPress,
-}: {
-  label: string;
-  loading: boolean;
-  onPress: () => void;
-}) {
-  return (
-    <Button
-      onPress={loading ? () => {} : onPress}
-      modifiers={[foregroundStyle({ type: "color", color: PlatformColor("label") })]}
-    >
-      <HStack>
-        <Text>{label}</Text>
-        <Spacer />
-        {loading ? null : (
-          <Image systemName="lock.fill" color={PlatformColor("secondaryLabel")} size={15} />
-        )}
-      </HStack>
-    </Button>
-  );
-}
-
-/**
  * ジャーナル作成画面
  */
 export function JournalCreateView({
@@ -163,11 +136,7 @@ export function JournalCreateView({
     icon: false,
   });
 
-  const { isPro, loading, openPaywall } = useProGate();
-
-  // 作成時点で有効だった Pro 設定は解約後も変更できる
-  const canEditOneEntry = isPro || !!baseMeta?.oneEntry;
-  const canEditLocked = isPro || !!baseMeta?.locked;
+  const { isPro, openPaywall } = useProGate();
 
   const [authAvailable, setAuthAvailable] = useState(true);
   useEffect(() => {
@@ -218,35 +187,20 @@ export function JournalCreateView({
                 modifiers={[frame({ maxWidth: 9999 })]}
               />
             </HStack>
-            {canEditOneEntry ? (
+            <Toggle
+              isOn={meta.oneEntry}
+              onIsOnChange={(v) => setMeta((prev) => ({ ...prev, oneEntry: v }))}
+              label={t("journal.oneEntryPerDay")}
+              modifiers={[tint(PlatformColor("systemIndigo"))]}
+            />
+            {authAvailable && (
               <Toggle
-                isOn={meta.oneEntry}
-                onIsOnChange={(v) => setMeta((prev) => ({ ...prev, oneEntry: v }))}
-                label={t("journal.oneEntryPerDay")}
+                isOn={meta.locked}
+                onIsOnChange={(v) => setMeta((prev) => ({ ...prev, locked: v }))}
+                label={t("journal.requireAuth")}
                 modifiers={[tint(PlatformColor("systemIndigo"))]}
               />
-            ) : (
-              <ProLockedRow
-                label={t("journal.oneEntryPerDay")}
-                loading={loading}
-                onPress={openPaywall}
-              />
             )}
-            {authAvailable &&
-              (canEditLocked ? (
-                <Toggle
-                  isOn={meta.locked}
-                  onIsOnChange={(v) => setMeta((prev) => ({ ...prev, locked: v }))}
-                  label={t("journal.requireAuth")}
-                  modifiers={[tint(PlatformColor("systemIndigo"))]}
-                />
-              ) : (
-                <ProLockedRow
-                  label={t("journal.requireAuth")}
-                  loading={loading}
-                  onPress={openPaywall}
-                />
-              ))}
             <Toggle
               isOn={notificationEnabled}
               onIsOnChange={(enabled) => {
@@ -281,45 +235,47 @@ export function JournalCreateView({
                 const ratingLabel = isRating ? decodeRatingLabel(field.label) : null;
 
                 return (
-                  <HStack
-                    key={field.id}
-                    spacing={isRating ? 8 : 16}
-                    modifiers={[listRowInsets({ leading: 16 })]}
-                  >
-                    <Image
-                      systemName={FIELD_ICONS[field.type]}
-                      color={PlatformColor("systemIndigo")}
-                      size={22}
-                      modifiers={[frame({ width: 24 })]}
-                    />
-                    {isRating && (
-                      <HStack modifiers={[frame({ width: 100 })]}>
-                        <Spacer />
-                        <NumberTextField
-                          defaultValue={String(ratingLabel!.min)}
-                          placeholder={t("field.min")}
-                          onValueChange={(num) =>
-                            updateRatingRange(field.id, num, ratingLabel!.max)
-                          }
+                  <HStack key={field.id} modifiers={[listRowInsets({ leading: 16 })]}>
+                    <Label
+                      icon={
+                        <Image
+                          systemName={FIELD_ICONS[field.type]}
+                          color={PlatformColor("systemIndigo")}
+                          size={16}
                         />
-                        <Text modifiers={[secondary]}>~</Text>
-                        <Spacer />
-                        <NumberTextField
-                          defaultValue={String(ratingLabel!.max)}
-                          placeholder={t("field.max")}
-                          onValueChange={(num) =>
-                            updateRatingRange(field.id, ratingLabel!.min, num)
-                          }
+                      }
+                    >
+                      <HStack spacing={8}>
+                        {isRating && (
+                          <HStack modifiers={[frame({ width: 100 })]}>
+                            <Spacer />
+                            <NumberTextField
+                              defaultValue={String(ratingLabel!.min)}
+                              placeholder={t("field.min")}
+                              onValueChange={(num) =>
+                                updateRatingRange(field.id, num, ratingLabel!.max)
+                              }
+                            />
+                            <Text modifiers={[secondary]}>~</Text>
+                            <Spacer />
+                            <NumberTextField
+                              defaultValue={String(ratingLabel!.max)}
+                              placeholder={t("field.max")}
+                              onValueChange={(num) =>
+                                updateRatingRange(field.id, ratingLabel!.min, num)
+                              }
+                            />
+                          </HStack>
+                        )}
+                        <FieldLabelTextField
+                          placeholder={t("journal.fieldPlaceholder", {
+                            type: t(FIELD_LABEL_KEYS[field.type]),
+                          })}
+                          defaultValue={isRating ? ratingLabel!.name : field.label}
+                          onTextChange={(value) => renameField(field.id, value)}
                         />
                       </HStack>
-                    )}
-                    <FieldLabelTextField
-                      placeholder={t("journal.fieldPlaceholder", {
-                        type: t(FIELD_LABEL_KEYS[field.type]),
-                      })}
-                      defaultValue={isRating ? ratingLabel!.name : field.label}
-                      onTextChange={(value) => renameField(field.id, value)}
-                    />
+                    </Label>
                     <Spacer />
                     <Image
                       systemName="line.3.horizontal"
@@ -345,8 +301,6 @@ export function JournalCreateView({
           isPresented={showSheet.field}
           onIsPresentedChange={(v) => setShowSheet((prev) => ({ ...prev, field: v }))}
           onAdd={addField}
-          isPro={isPro}
-          onRequirePro={openPaywall}
         />
 
         {/* アイコン選択ボトムシート */}

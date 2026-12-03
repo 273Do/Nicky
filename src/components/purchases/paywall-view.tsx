@@ -129,19 +129,9 @@ export function PaywallView() {
             })}
           />
           <PaywallFeatureRow
-            systemName="checklist"
-            title={t("purchases.featureFieldsTitle")}
-            description={t("purchases.featureFieldsDesc")}
-          />
-          <PaywallFeatureRow
             systemName="paintpalette.fill"
             title={t("purchases.featureIconsTitle")}
             description={t("purchases.featureIconsDesc")}
-          />
-          <PaywallFeatureRow
-            systemName="slider.horizontal.3"
-            title={t("purchases.featureOptionsTitle")}
-            description={t("purchases.featureOptionsDesc")}
           />
         </VStack>
 
