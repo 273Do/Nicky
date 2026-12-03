@@ -140,7 +140,12 @@ export function EntryListView({
                 modifiers={[opacity(fade), animation(Animation.easeInOut({ duration: 0.1 }), fade)]}
               >
                 {entries.map((entry) => (
-                  <EntryRow key={entry.id} journalName={activeJournalName} entry={entry} />
+                  <EntryRow
+                    key={entry.id}
+                    journalName={activeJournalName}
+                    entry={entry}
+                    search={false}
+                  />
                 ))}
               </List.ForEach>
             </Section>
